@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: Extended Overlay
+## Notes: Always shows health and resource values on the player and target frames, and free bag space on the bag buttons.
+## Author: 4perbio
+## Version: dev
+## SavedVariables: ExtendedOverlayDB
+## IconTexture: Interface\AddOns\ExtendedOverlay\Icon
+## AddonCompartmentFunc: ExtendedOverlay_OnAddonCompartmentClick
+
+Core.lua
+Options.lua
+Minimap.lua
+Bags.lua

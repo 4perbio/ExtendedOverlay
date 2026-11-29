@@ -3,7 +3,7 @@ local addonName, ns = ...
 -- A small draggable button on the minimap edge that opens the settings.
 -- Its position is saved as an angle (degrees, 0 = right, counter-clockwise).
 
-local ICON = "Interface\\AddOns\\AlwaysOnDisplay\\Icon"
+local ICON = "Interface\\AddOns\\ExtendedOverlay\\Icon"
 local atan2 = math.atan2 or math.atan   -- Lua 5.1 (game) / 5.3 (tests)
 
 local button
@@ -42,14 +42,14 @@ end
 local function ShowTooltip(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     local version = Version()
-    GameTooltip:SetText(version and ("AlwaysOnDisplay |cff808080" .. version .. "|r") or "AlwaysOnDisplay")
+    GameTooltip:SetText(version and ("Extended Overlay |cff808080" .. version .. "|r") or "Extended Overlay")
     GameTooltip:AddLine("|cffffffffClick|r to open settings", 0.8, 0.8, 0.8)
     GameTooltip:AddLine("|cffffffffDrag|r to move this button", 0.8, 0.8, 0.8)
     GameTooltip:Show()
 end
 
 local function Create()
-    button = CreateFrame("Button", "AlwaysOnDisplayMinimapButton", Minimap)
+    button = CreateFrame("Button", "ExtendedOverlayMinimapButton", Minimap)
     button:SetSize(31, 31)
     button:SetFrameStrata("MEDIUM")
     button:SetFrameLevel(8)
@@ -99,7 +99,7 @@ function ns.UpdateMinimapButton()
 end
 
 -- Entry in the minimap "AddOns" compartment menu (## AddonCompartmentFunc in the .toc).
-function AlwaysOnDisplay_OnAddonCompartmentClick()
+function ExtendedOverlay_OnAddonCompartmentClick()
     ns.OpenOptions()
 end
 

@@ -18,16 +18,16 @@ end
 ---------------------------------------------------------------------------
 test("fills a fresh saved-variables table with defaults", function()
     local env = loggedIn()
-    for k, v in pairs(env.ns.defaults) do eq(AlwaysOnDisplayDB[k], v, k) end
-    truthy(env.ns.db == AlwaysOnDisplayDB, "ns.db is the SavedVariable")
+    for k, v in pairs(env.ns.defaults) do eq(ExtendedOverlayDB[k], v, k) end
+    truthy(env.ns.db == ExtendedOverlayDB, "ns.db is the SavedVariable")
 end)
 
 test("keeps saved values and only fills missing keys", function()
     loggedIn({ savedDB = { playerHealth = false, format = "PERCENT", legacy = 1 } })
-    eq(AlwaysOnDisplayDB.playerHealth, false)
-    eq(AlwaysOnDisplayDB.format, "PERCENT")
-    eq(AlwaysOnDisplayDB.playerPower, true)
-    eq(AlwaysOnDisplayDB.legacy, 1, "unknown keys are left alone")
+    eq(ExtendedOverlayDB.playerHealth, false)
+    eq(ExtendedOverlayDB.format, "PERCENT")
+    eq(ExtendedOverlayDB.playerPower, true)
+    eq(ExtendedOverlayDB.legacy, 1, "unknown keys are left alone")
 end)
 
 test("ignores ADDON_LOADED for other addons", function()
@@ -86,7 +86,7 @@ end)
 ---------------------------------------------------------------------------
 test("default format shows value and max, without percent", function()
     local env = loggedIn()
-    eq(AlwaysOnDisplayDB.format, "VALUE")
+    eq(ExtendedOverlayDB.format, "VALUE")
     eq(mock.visibleText(env, "playerHealth"), "1234 / 2000")
     eq(mock.visibleText(env, "playerPower"), "500 / 1000")
 end)
@@ -98,19 +98,19 @@ end)
 
 test("old saved 'BOTH' (written as the default up to v1.0.3) moves to the new default once", function()
     local env = loggedIn({ savedDB = { format = "BOTH", playerHealth = true } })
-    eq(AlwaysOnDisplayDB.format, "VALUE")
-    eq(AlwaysOnDisplayDB.dbVersion, 2)
+    eq(ExtendedOverlayDB.format, "VALUE")
+    eq(ExtendedOverlayDB.dbVersion, 2)
     eq(mock.visibleText(env, "playerHealth"), "1234 / 2000")
 end)
 
 test("choosing 'BOTH' again after the migration is kept", function()
     loggedIn({ savedDB = { format = "BOTH", dbVersion = 2 } })
-    eq(AlwaysOnDisplayDB.format, "BOTH")
+    eq(ExtendedOverlayDB.format, "BOTH")
 end)
 
 test("old saved non-default formats are kept", function()
     loggedIn({ savedDB = { format = "PERCENT" } })
-    eq(AlwaysOnDisplayDB.format, "PERCENT")
+    eq(ExtendedOverlayDB.format, "PERCENT")
 end)
 
 test("PERCENT format", function()

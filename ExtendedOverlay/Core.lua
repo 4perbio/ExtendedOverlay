@@ -9,6 +9,8 @@ ns.defaults = {
     shortNumbers = true,
     showShield   = true,     -- absorb amount next to current health
     minimapButton = true,
+    bagCounter   = true,     -- free / total slots on the backpack button
+    reagentBagCounter = true, -- free / total slots on the reagent bag button
     minimapAngle = 225,      -- not shown in the panel; set by dragging the button
 }
 
@@ -216,7 +218,7 @@ local function Setup(d)
     return true
 end
 
--- Shows our text on a bar, or hides it; returns a short status for /aod debug.
+-- Shows our text on a bar, or hides it; returns a short status for /eo debug.
 local function UpdateDisplay(d)
     local unit = d.unit
     if not ns.db[d.key] then
@@ -275,17 +277,17 @@ function ns.Refresh(unit)
                 d.status, d.lastOK = "error: " .. tostring(status), false
                 if not d.reported then
                     d.reported = true
-                    print("|cff33ff99AlwaysOnDisplay|r: could not show " .. d.key
-                        .. " text, using the game's own text instead. Type /aod debug for details.")
+                    print("|cff33ff99Extended Overlay|r: could not show " .. d.key
+                        .. " text, using the game's own text instead. Type /eo debug for details.")
                 end
             end
         end
     end
 end
 
--- /aod debug: what this client supports and what each bar is doing.
+-- /eo debug: what this client supports and what each bar is doing.
 function ns.Debug()
-    local p = function(s) print("|cff33ff99AOD|r " .. s) end
+    local p = function(s) print("|cff33ff99EO|r " .. s) end
     p("issecretvalue: " .. tostring(issecretvalue ~= nil)
         .. ", UnitHealthPercent: " .. tostring(UnitHealthPercent ~= nil)
         .. ", UnitPowerPercent: " .. tostring(UnitPowerPercent ~= nil)
@@ -295,6 +297,7 @@ function ns.Debug()
         .. ", C_StringUtil.TruncateWhenZero/WrapString: "
         .. tostring(C_StringUtil ~= nil and C_StringUtil.TruncateWhenZero ~= nil and C_StringUtil.WrapString ~= nil))
     ns.Refresh()
+    if ns.DebugBags then ns.DebugBags(p) end
     for _, d in ipairs(ns.displays) do
         local secrets = ""
         if d.bar and UnitExists(d.unit) then
@@ -306,6 +309,25 @@ function ns.Debug()
     end
 end
 
+-- Shown once to anyone without saved settings: the addon used to be called
+-- AlwaysOnDisplay, and the rename means its old settings file isn't loaded any more.
+ns.RENAME_NOTICE = "|cff33ff99Extended Overlay|r\n\n"
+    .. "AlwaysOnDisplay is now called Extended Overlay, and it can also show your free bag space.\n\n"
+    .. "Because of the new name, your settings are back to their defaults. "
+    .. "Type /eo or click the minimap button to change them."
+
+function ns.ShowRenameNotice()
+    if StaticPopupDialogs and StaticPopup_Show then
+        StaticPopupDialogs.EXTENDEDOVERLAY_RENAMED = {
+            text = ns.RENAME_NOTICE, button1 = OKAY or "OK",
+            timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+        }
+        StaticPopup_Show("EXTENDEDOVERLAY_RENAMED")
+    else
+        print((ns.RENAME_NOTICE:gsub("\n\n", " ")))
+    end
+end
+
 function ns.SetupAll()
     local missing
     for _, d in ipairs(ns.displays) do
@@ -313,7 +335,7 @@ function ns.SetupAll()
     end
     if missing and not ns.warned then
         ns.warned = true
-        print("|cff33ff99AlwaysOnDisplay|r: could not find some unit frame bars. Use /fstack over the bar and report its frame name.")
+        print("|cff33ff99Extended Overlay|r: could not find some unit frame bars. Use /fstack over the bar and report its frame name.")
     end
     ns.Refresh()
 end
@@ -336,8 +358,9 @@ pcall(f.RegisterUnitEvent, f, "UNIT_ABSORB_AMOUNT_CHANGED", "player", "target")
 f:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" then
         if arg1 ~= addonName then return end
-        AlwaysOnDisplayDB = AlwaysOnDisplayDB or {}
-        ns.db = AlwaysOnDisplayDB
+        ns.showRenameNotice = ExtendedOverlayDB == nil
+        ExtendedOverlayDB = ExtendedOverlayDB or {}
+        ns.db = ExtendedOverlayDB
         -- Up to v1.0.3 every default was written into the saved table, so "BOTH"
         -- there is almost always the old default, not a choice: move it to the new one.
         if ns.db.dbVersion == nil and ns.db.format == "BOTH" then ns.db.format = "VALUE" end
@@ -349,6 +372,10 @@ f:SetScript("OnEvent", function(_, event, arg1)
         f:UnregisterEvent("ADDON_LOADED")
     elseif event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
         ns.SetupAll()
+        if ns.showRenameNotice then
+            ns.showRenameNotice = false
+            ns.ShowRenameNotice()
+        end
     elseif event == "PLAYER_TARGET_CHANGED" then
         ns.Refresh("target")
     elseif ns.db then

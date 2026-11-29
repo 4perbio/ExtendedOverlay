@@ -113,7 +113,7 @@ end)
 ---------------------------------------------------------------------------
 test("shield is on by default and can be turned off", function()
     local env = loggedIn()
-    eq(AlwaysOnDisplayDB.showShield, true)
+    eq(ExtendedOverlayDB.showShield, true)
     withShield(env, 300)
     env.settings.showShield:SetValue(false)
     eq(mock.visibleText(env, "playerHealth"), "1234 / 2000", "hidden right away")

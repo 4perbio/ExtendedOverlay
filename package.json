@@ -1,8 +1,8 @@
 {
-  "name": "alwaysondisplay",
+  "name": "extendedoverlay",
   "version": "1.0.0",
   "private": true,
-  "description": "WoW Forever addon: always-visible health and resource values on the player and target frames.",
+  "description": "WoW Forever addon: always-visible health and resource values on the player and target frames, and free bag slots on the bag buttons.",
   "scripts": {
     "test": "node tests/run.js"
   },

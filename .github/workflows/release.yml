@@ -50,7 +50,7 @@ jobs:
           set -euo pipefail
           latest=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)
           if [ -z "$latest" ]; then
-            next=$(sed -n 's/^## Version:[[:space:]]*//p' AlwaysOnDisplay/AlwaysOnDisplay.toc | tr -d '\r')
+            next=$(sed -n 's/^## Version:[[:space:]]*//p' ExtendedOverlay/ExtendedOverlay.toc | tr -d '\r')
             # The repository .toc says "dev"; only a real x.y.z there seeds the first release.
             [[ "$next" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || next=1.0.0
           else
@@ -72,18 +72,18 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp -r AlwaysOnDisplay dist/
-          sed -i "s/^## Version:.*/## Version: ${{ steps.version.outputs.version }}/" dist/AlwaysOnDisplay/AlwaysOnDisplay.toc
-          (cd dist && zip -r "AlwaysOnDisplay-v${{ steps.version.outputs.version }}.zip" AlwaysOnDisplay)
+          cp -r ExtendedOverlay dist/
+          sed -i "s/^## Version:.*/## Version: ${{ steps.version.outputs.version }}/" dist/ExtendedOverlay/ExtendedOverlay.toc
+          (cd dist && zip -r "ExtendedOverlay-v${{ steps.version.outputs.version }}.zip" ExtendedOverlay)
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v${{ steps.version.outputs.version }}" \
-            "dist/AlwaysOnDisplay-v${{ steps.version.outputs.version }}.zip" \
+            "dist/ExtendedOverlay-v${{ steps.version.outputs.version }}.zip" \
             --target "$GITHUB_SHA" \
-            --title "AlwaysOnDisplay v${{ steps.version.outputs.version }}" \
+            --title "Extended Overlay v${{ steps.version.outputs.version }}" \
             --generate-notes
 
       # Runs only once the CF_API_KEY secret and CF_PROJECT_ID variable are set.
@@ -101,4 +101,4 @@ jobs:
             exit 0
           fi
           export CHANGELOG="$(gh release view "v$VERSION" --json body -q .body)"
-          bash .github/scripts/curseforge-upload.sh "dist/AlwaysOnDisplay-v$VERSION.zip" "$VERSION"
+          bash .github/scripts/curseforge-upload.sh "dist/ExtendedOverlay-v$VERSION.zip" "$VERSION"

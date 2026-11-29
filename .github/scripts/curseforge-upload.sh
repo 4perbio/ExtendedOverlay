@@ -27,7 +27,7 @@ if [ "$count" -gt 1 ]; then
 fi
 
 metadata=$(jq -n \
-  --arg name "AlwaysOnDisplay v$version" \
+  --arg name "Extended Overlay v$version" \
   --arg changelog "${CHANGELOG:-Release v$version}" \
   --argjson ids "$ids" \
   '{displayName: $name, changelog: $changelog, changelogType: "markdown", gameVersions: $ids, releaseType: "release"}')

@@ -1,8 +1,8 @@
 -- Minimal fake of the WoW client API, just enough to load and drive the addon.
 local M = {}
 
-local ADDON_DIR = (ROOT or ".") .. "/AlwaysOnDisplay/"
-local ADDON_NAME = "AlwaysOnDisplay"
+local ADDON_DIR = (ROOT or ".") .. "/ExtendedOverlay/"
+local ADDON_NAME = "ExtendedOverlay"
 
 ---------------------------------------------------------------------------
 -- Frames and font strings
@@ -103,11 +103,13 @@ end
 ---------------------------------------------------------------------------
 local GLOBALS_TO_RESET = {
     "PlayerFrameHealthBar", "PlayerFrameManaBar", "TargetFrameHealthBar", "TargetFrameManaBar",
-    "PlayerFrame", "TargetFrame", "AlwaysOnDisplayDB", "SLASH_ALWAYSONDISPLAY1", "SlashCmdList",
+    "PlayerFrame", "TargetFrame", "ExtendedOverlayDB", "SLASH_EXTENDEDOVERLAY1", "SLASH_EXTENDEDOVERLAY2", "SlashCmdList",
     "Settings", "CreateFrame", "Minimap", "GameTooltip", "GetCursorPosition",
-    "AlwaysOnDisplay_OnAddonCompartmentClick", "AlwaysOnDisplayMinimapButton",
+    "ExtendedOverlay_OnAddonCompartmentClick", "ExtendedOverlayMinimapButton",
     "issecretvalue", "UnitHealthPercent", "UnitPowerPercent", "CurveConstants", "AbbreviateLargeNumbers",
     "UnitGetTotalAbsorbs", "C_StringUtil", "C_AddOns", "GetAddOnMetadata",
+    "MainMenuBarBackpackButton", "CharacterReagentBag0Slot", "C_Container", "GetContainerNumSlots",
+    "GetContainerNumFreeSlots", "Enum", "NUM_BAG_SLOTS", "StaticPopupDialogs", "StaticPopup_Show",
 }
 
 -- Lua files in the order the .toc lists them, as the client loads them.
@@ -251,6 +253,45 @@ function M.new(opts)
         _G.GetAddOnMetadata = metadata
     end
 
+    -- Bags: env.bags[bagID] = { slots, free }. Backpack 16 slots + one 20-slot bag,
+    -- and a 36-slot reagent bag (id 5).
+    --   opts.bagAPI:      "modern" (default, C_Container) | "legacy" (globals) | "none"
+    --   opts.noBagButtons: no bag bar buttons
+    env.bags = {
+        [0] = { slots = 16, free = 4 },
+        [1] = { slots = 20, free = 8 },
+        [5] = { slots = 36, free = 30 },
+    }
+    local function bagField(field)
+        return function(bag)
+            local b = env.bags[bag]
+            return b and b[field] or 0, 0
+        end
+    end
+    local bagAPI = opts.bagAPI or "modern"
+    if bagAPI == "modern" then
+        _G.C_Container = { GetContainerNumSlots = bagField("slots"), GetContainerNumFreeSlots = bagField("free") }
+        _G.Enum = { BagIndex = { ReagentBag = 5 } }
+    elseif bagAPI == "legacy" then
+        _G.GetContainerNumSlots = bagField("slots")
+        _G.GetContainerNumFreeSlots = bagField("free")
+    end
+    _G.NUM_BAG_SLOTS = 4
+    if not opts.noBagButtons then
+        local backpack = newFrame(nil)
+        backpack.level = 2
+        backpack.Count = newFontString(backpack, "OVERLAY", "NumberFontNormal")
+        _G.MainMenuBarBackpackButton = backpack
+        local reagent = newFrame(nil)
+        reagent.level = 2
+        _G.CharacterReagentBag0Slot = reagent
+        env.bagButtons = { bagCounter = backpack, reagentBagCounter = reagent }
+    end
+
+    env.popups = {}
+    _G.StaticPopupDialogs = {}
+    _G.StaticPopup_Show = function(name) table.insert(env.popups, StaticPopupDialogs[name]) end
+
     -- opts.noAbsorbAPI: client without UnitGetTotalAbsorbs.
     if not opts.noAbsorbAPI then
         _G.UnitGetTotalAbsorbs = function(unit) return u(unit).absorbs or 0 end
@@ -268,8 +309,15 @@ function M.new(opts)
         VarType = { Boolean = "boolean", Number = "number", String = "string" },
         RegisterVerticalLayoutCategory = function(name)
             env.category = { name = name, GetID = function() return 4242 end }
+            env.subcategories = {}
             return env.category
         end,
+        RegisterVerticalLayoutSubcategory = (not opts.noSubcategories) and function(parent, name)
+            local sub = { name = name, parent = parent, GetID = function() return 4243 + #env.subcategories end }
+            env.subcategories[name] = sub
+            table.insert(env.subcategories, sub)
+            return sub, {}
+        end or nil,
         RegisterAddOnSetting = function(category, variable, key, tbl, varType, name, default)
             local s = {
                 category = category, variable = variable, key = key, tbl = tbl,
@@ -285,10 +333,11 @@ function M.new(opts)
             return s
         end,
         CreateCheckbox = function(category, setting, tooltip)
-            table.insert(env.controls, { kind = "checkbox", setting = setting, tooltip = tooltip })
+            table.insert(env.controls, { kind = "checkbox", category = category, setting = setting, tooltip = tooltip })
         end,
         CreateDropdown = function(category, setting, optionsFn, tooltip)
-            table.insert(env.controls, { kind = "dropdown", setting = setting, tooltip = tooltip, options = optionsFn() })
+            table.insert(env.controls, { kind = "dropdown", category = category, setting = setting,
+                tooltip = tooltip, options = optionsFn() })
         end,
         CreateControlTextContainer = function()
             local c = { items = {} }
@@ -361,7 +410,7 @@ function M.new(opts)
         end
     end
 
-    if opts.savedDB then _G.AlwaysOnDisplayDB = opts.savedDB end
+    if opts.savedDB then _G.ExtendedOverlayDB = opts.savedDB end
 
     -- Load the addon files the way the client does: (addonName, namespace).
     env.ns = {}
@@ -416,8 +465,20 @@ function M.visibleText(env, key)
     return fs:GetText()
 end
 
+-- Counter text on a bag button ("bagCounter" / "reagentBagCounter"), nil when hidden.
+function M.bagText(env, key)
+    local button = env.bagButtons and env.bagButtons[key]
+    if not button then return nil end
+    for _, f in ipairs(env.frames) do
+        if f.parent == button and f.fontStrings[1] then
+            if not f:IsShown() then return nil end
+            return f.fontStrings[1]:GetText()
+        end
+    end
+end
+
 function M.slash(env, msg)
-    SlashCmdList.ALWAYSONDISPLAY(msg)
+    SlashCmdList.EXTENDEDOVERLAY(msg)
 end
 
 return M

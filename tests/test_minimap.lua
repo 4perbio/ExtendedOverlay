@@ -27,9 +27,9 @@ test("creates a shown button on the minimap at login", function()
     truthy(b, "button created")
     eq(b.frameType, "Button")
     truthy(b.parent == Minimap, "parented to the minimap")
-    truthy(AlwaysOnDisplayMinimapButton == b, "has a global name for minimap button collectors")
+    truthy(ExtendedOverlayMinimapButton == b, "has a global name for minimap button collectors")
     truthy(b:IsShown())
-    eq(b.icon.texture, "Interface\\AddOns\\AlwaysOnDisplay\\Icon")
+    eq(b.icon.texture, "Interface\\AddOns\\ExtendedOverlay\\Icon")
 end)
 
 test("is placed on the minimap edge at the default angle (225 degrees)", function()
@@ -64,7 +64,7 @@ test("hovering shows a tooltip that explains click and drag", function()
     b:GetScript("OnEnter")(b)
     truthy(env.tooltip.shown)
     truthy(env.tooltip.owner == b)
-    truthy(env.tooltip.lines[1]:find("^AlwaysOnDisplay"), "title first")
+    truthy(env.tooltip.lines[1]:find("^Extended Overlay"), "title first")
     local all = table.concat(env.tooltip.lines, "\n")
     truthy(all:find("open settings"), "mentions click")
     truthy(all:find("move"), "mentions drag")
@@ -82,17 +82,17 @@ test("dragging moves the button around the minimap and saves the angle", functio
     -- Cursor straight above the minimap centre (1000, 700).
     env.cursor.x, env.cursor.y = 1000, 900
     update(b, 0.016)
-    near(AlwaysOnDisplayDB.minimapAngle, 90, "angle")
+    near(ExtendedOverlayDB.minimapAngle, 90, "angle")
     local x, y = offset(b)
     near(x, 0, "x"); near(y, 80, "y")
 
     -- Cursor to the right: 0 degrees. Below-left: 225.
     env.cursor.x, env.cursor.y = 1200, 700
     update(b, 0.016)
-    near(AlwaysOnDisplayDB.minimapAngle, 0, "right")
+    near(ExtendedOverlayDB.minimapAngle, 0, "right")
     env.cursor.x, env.cursor.y = 900, 600
     update(b, 0.016)
-    near(AlwaysOnDisplayDB.minimapAngle, 225, "below-left")
+    near(ExtendedOverlayDB.minimapAngle, 225, "below-left")
 
     b:GetScript("OnDragStop")(b)
     falsy(b:GetScript("OnUpdate"), "stops following the cursor")
@@ -106,7 +106,7 @@ test("dragging accounts for the minimap's scale", function()
     -- In screen pixels the centre is at (2000, 1400) when scale is 2.
     env.cursor.x, env.cursor.y = 2000, 1600
     b:GetScript("OnUpdate")(b, 0.016)
-    near(AlwaysOnDisplayDB.minimapAngle, 90, "angle")
+    near(ExtendedOverlayDB.minimapAngle, 90, "angle")
 end)
 
 test("the settings checkbox hides and shows the button", function()
@@ -123,28 +123,28 @@ test("enabling the button later creates it", function()
     truthy(env.ns.minimapButton and env.ns.minimapButton:IsShown())
 end)
 
-test("/aod minimap toggles the button", function()
+test("/eo minimap toggles the button", function()
     local env = loggedIn()
     mock.slash(env, "minimap")
-    eq(AlwaysOnDisplayDB.minimapButton, false)
+    eq(ExtendedOverlayDB.minimapButton, false)
     falsy(env.ns.minimapButton:IsShown())
     mock.slash(env, "minimap")
     truthy(env.ns.minimapButton:IsShown())
     eq(#env.opened, 0, "does not open the panel")
 end)
 
-test("/aod reset brings the button back to its default place", function()
+test("/eo reset brings the button back to its default place", function()
     local env = loggedIn({ savedDB = { minimapButton = false, minimapAngle = 10 } })
     mock.slash(env, "reset")
-    eq(AlwaysOnDisplayDB.minimapAngle, 225)
+    eq(ExtendedOverlayDB.minimapAngle, 225)
     truthy(env.ns.minimapButton and env.ns.minimapButton:IsShown())
 end)
 
 test("addon compartment entry opens the settings", function()
     local env = loggedIn()
-    truthy(mock.toc():find("## AddonCompartmentFunc: AlwaysOnDisplay_OnAddonCompartmentClick", 1, true),
+    truthy(mock.toc():find("## AddonCompartmentFunc: ExtendedOverlay_OnAddonCompartmentClick", 1, true),
         "declared in the .toc")
-    AlwaysOnDisplay_OnAddonCompartmentClick("AlwaysOnDisplay", "LeftButton")
+    ExtendedOverlay_OnAddonCompartmentClick("ExtendedOverlay", "LeftButton")
     eq(env.opened[1], 4242)
 end)
 
@@ -159,21 +159,21 @@ local function tooltipTitle(opts)
 end
 
 test("tooltip shows the release version from the .toc, small and grey", function()
-    eq(tooltipTitle({ tocVersion = "1.0.6" }), "AlwaysOnDisplay |cff808080v1.0.6|r")
+    eq(tooltipTitle({ tocVersion = "1.0.6" }), "Extended Overlay |cff808080v1.0.6|r")
 end)
 
 test("tooltip version follows whatever the .toc says", function()
-    eq(tooltipTitle({ tocVersion = "2.3.10" }), "AlwaysOnDisplay |cff808080v2.3.10|r")
+    eq(tooltipTitle({ tocVersion = "2.3.10" }), "Extended Overlay |cff808080v2.3.10|r")
 end)
 
 test("the repository copy reads 'dev' from the real .toc", function()
-    eq(tooltipTitle(), "AlwaysOnDisplay |cff808080dev build|r")
+    eq(tooltipTitle(), "Extended Overlay |cff808080dev build|r")
 end)
 
 test("works with the older global GetAddOnMetadata", function()
-    eq(tooltipTitle({ metadataAPI = "legacy", tocVersion = "1.0.6" }), "AlwaysOnDisplay |cff808080v1.0.6|r")
+    eq(tooltipTitle({ metadataAPI = "legacy", tocVersion = "1.0.6" }), "Extended Overlay |cff808080v1.0.6|r")
 end)
 
 test("no metadata API: plain title, no error", function()
-    eq(tooltipTitle({ metadataAPI = "none" }), "AlwaysOnDisplay")
+    eq(tooltipTitle({ metadataAPI = "none" }), "Extended Overlay")
 end)
