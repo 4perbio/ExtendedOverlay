@@ -9,8 +9,8 @@ ns.defaults = {
     shortNumbers = true,
     showShield   = true,     -- absorb amount next to current health
     minimapButton = true,
-    bagCounter   = true,     -- free / total slots on the backpack button
-    reagentBagCounter = true, -- free / total slots on the reagent bag button
+    bagCounter   = false,    -- free / total slots on the backpack button (opt-in)
+    reagentBagCounter = false, -- free / total slots on the reagent bag button (opt-in)
     minimapAngle = 225,      -- not shown in the panel; set by dragging the button
 }
 
@@ -312,7 +312,7 @@ end
 -- Shown once to anyone without saved settings: the addon used to be called
 -- AlwaysOnDisplay, and the rename means its old settings file isn't loaded any more.
 ns.RENAME_NOTICE = "|cff33ff99Extended Overlay|r\n\n"
-    .. "AlwaysOnDisplay is now called Extended Overlay, and it can also show your free bag space.\n\n"
+    .. "AlwaysOnDisplay is now called Extended Overlay, and it can also show your free bag space (turn it on in the Bags tab).\n\n"
     .. "Because of the new name, your settings are back to their defaults. "
     .. "Type /eo or click the minimap button to change them."
 

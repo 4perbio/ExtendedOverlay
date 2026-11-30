@@ -8,24 +8,46 @@ local function loggedIn(opts)
     return env
 end
 
-test("bag counters are on by default", function()
+-- Logged in with both counters turned on (they are opt-in).
+local function withCounters(opts)
+    opts = opts or {}
+    opts.savedDB = opts.savedDB or {}
+    for _, key in ipairs({ "bagCounter", "reagentBagCounter" }) do
+        if opts.savedDB[key] == nil then opts.savedDB[key] = true end
+    end
+    return loggedIn(opts)
+end
+
+test("bag counters are off by default", function()
     local env = loggedIn()
-    eq(ExtendedOverlayDB.bagCounter, true)
-    eq(ExtendedOverlayDB.reagentBagCounter, true)
+    eq(ExtendedOverlayDB.bagCounter, false)
+    eq(ExtendedOverlayDB.reagentBagCounter, false)
+    falsy(mock.bagText(env, "bagCounter"))
+    falsy(mock.bagText(env, "reagentBagCounter"))
+    eq(env.bagButtons.bagCounter.Count:GetAlpha(), 1, "Blizzard's count left alone")
+end)
+
+test("turning a counter on shows it immediately", function()
+    local env = loggedIn()
+    env.settings.bagCounter:SetValue(true)
+    eq(mock.bagText(env, "bagCounter"), "12/36")
+    falsy(mock.bagText(env, "reagentBagCounter"), "the other one stays off")
+    env.settings.reagentBagCounter:SetValue(true)
+    eq(mock.bagText(env, "reagentBagCounter"), "30/36")
 end)
 
 test("backpack button shows free / total of the backpack and bags", function()
-    local env = loggedIn()
+    local env = withCounters()
     eq(mock.bagText(env, "bagCounter"), "12/36")
 end)
 
 test("reagent bag button shows free / total of the reagent bag", function()
-    local env = loggedIn()
+    local env = withCounters()
     eq(mock.bagText(env, "reagentBagCounter"), "30/36")
 end)
 
 test("counter is drawn above the button", function()
-    local env = loggedIn()
+    local env = withCounters()
     for _, f in ipairs(env.frames) do
         if f.parent == env.bagButtons.bagCounter then
             truthy(f.allPoints == env.bagButtons.bagCounter, "covers the button")
@@ -35,7 +57,7 @@ test("counter is drawn above the button", function()
 end)
 
 test("counts update on BAG_UPDATE_DELAYED", function()
-    local env = loggedIn()
+    local env = withCounters()
     env.bags[1].free = 2
     env.bags[5].free = 29
     mock.fire(env, "BAG_UPDATE_DELAYED")
@@ -44,14 +66,14 @@ test("counts update on BAG_UPDATE_DELAYED", function()
 end)
 
 test("full bags are shown in red", function()
-    local env = loggedIn()
+    local env = withCounters()
     env.bags[0].free, env.bags[1].free = 0, 0
     mock.fire(env, "BAG_UPDATE_DELAYED")
     eq(mock.bagText(env, "bagCounter"), "|cffff4040" .. "0/36|r")
 end)
 
 test("no reagent bag equipped: no reagent counter", function()
-    local env = mock.new()
+    local env = mock.new({ savedDB = { bagCounter = true, reagentBagCounter = true } })
     env.bags[5] = nil
     mock.login(env)
     falsy(mock.bagText(env, "reagentBagCounter"))
@@ -59,7 +81,7 @@ test("no reagent bag equipped: no reagent counter", function()
 end)
 
 test("unchecking a bag option hides that counter immediately", function()
-    local env = loggedIn()
+    local env = withCounters()
     env.settings.bagCounter:SetValue(false)
     falsy(mock.bagText(env, "bagCounter"))
     eq(mock.bagText(env, "reagentBagCounter"), "30/36", "the other one stays")
@@ -69,14 +91,14 @@ test("unchecking a bag option hides that counter immediately", function()
     eq(mock.bagText(env, "bagCounter"), "12/36")
 end)
 
-test("saved opt-out is respected at login", function()
-    local env = loggedIn({ savedDB = { bagCounter = false } })
+test("saved choices are respected at login", function()
+    local env = loggedIn({ savedDB = { bagCounter = false, reagentBagCounter = true } })
     falsy(mock.bagText(env, "bagCounter"))
     eq(mock.bagText(env, "reagentBagCounter"), "30/36")
 end)
 
 test("Blizzard's own backpack count is muted while ours is shown", function()
-    local env = loggedIn()
+    local env = withCounters()
     local count = env.bagButtons.bagCounter.Count
     eq(count:GetAlpha(), 0)
     env.settings.bagCounter:SetValue(false)
@@ -84,13 +106,13 @@ test("Blizzard's own backpack count is muted while ours is shown", function()
 end)
 
 test("works with the old container globals", function()
-    local env = loggedIn({ bagAPI = "legacy" })
+    local env = withCounters({ bagAPI = "legacy" })
     eq(mock.bagText(env, "bagCounter"), "12/36")
     eq(mock.bagText(env, "reagentBagCounter"), "30/36", "reagent bag id falls back to 5")
 end)
 
 test("no container API: nothing shown, nothing breaks", function()
-    local env = loggedIn({ bagAPI = "none" })
+    local env = withCounters({ bagAPI = "none" })
     falsy(mock.bagText(env, "bagCounter"))
     eq(#env.printed, 0)
 end)
@@ -100,15 +122,15 @@ test("no bag buttons: nothing breaks", function()
     truthy(mock.visibleText(env, "playerHealth"), "health text still works")
 end)
 
-test("/eo reset turns the bag counters back on", function()
-    local env = loggedIn({ savedDB = { bagCounter = false, reagentBagCounter = false } })
+test("/eo reset turns the bag counters back off", function()
+    local env = withCounters()
     mock.slash(env, "reset")
-    eq(mock.bagText(env, "bagCounter"), "12/36")
-    eq(mock.bagText(env, "reagentBagCounter"), "30/36")
+    falsy(mock.bagText(env, "bagCounter"))
+    falsy(mock.bagText(env, "reagentBagCounter"))
 end)
 
 test("/eo debug reports the bag counters", function()
-    local env = loggedIn()
+    local env = withCounters()
     mock.slash(env, "debug")
     local all = table.concat(env.printed, "\n")
     truthy(all:find("bagCounter: shown %(12/36%)"), all)

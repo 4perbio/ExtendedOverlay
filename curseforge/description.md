@@ -2,7 +2,7 @@
 
 **The numbers you need, always on screen. Extended Overlay adds them to the game's own interface, so it looks just like before.**
 
-> **Formerly AlwaysOnDisplay.** Same addon, new name, and now with bag space. Because of the name change, your settings start from the defaults once. Type **/eo** to set them up again.
+> **Formerly AlwaysOnDisplay.** Same addon, new name, and now with optional bag space counters. Because of the name change, your settings start from the defaults once. Type **/eo** to set them up again.
 
 ## Health and resources
 
@@ -29,11 +29,11 @@ See how many free slots you have left without opening your bags.
 - The **backpack** button counts the backpack and all your equipped bags together, like `12/36`.
 - The **reagent bag** button shows its own count when you have one equipped.
 - The number turns **red** when your bags are full.
-- Turn each counter on or off.
+- **Off by default:** turn each counter on in the **Bags** tab.
 
 ## Settings
 
-Everything works right away. To change anything, click the minimap button, go to **Options → AddOns → Extended Overlay**, or type **/eo**. Options are split into a **Health** tab and a **Bags** tab.
+Health and resource values work right away, and the bag counters are one click away. To change anything, click the minimap button, go to **Options → AddOns → Extended Overlay**, or type **/eo**. Options are split into a **Health** tab and a **Bags** tab.
 
 ## Commands
 

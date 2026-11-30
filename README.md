@@ -24,7 +24,7 @@ Extended Overlay used to be called **AlwaysOnDisplay**. Because the folder name 
 - Enemy targets show `45%`. Forever's Classic-style servers only give a percentage for enemy health, not real numbers. Party and raid members, and you, show full values.
 - Dead and ghost units show `Dead` or `Ghost`. The resource text is hidden for targets with no resource.
 - While the addon's text is on for a bar, it hides the game's own hover text on that bar so the two never overlap.
-- **Bag space:** a `free/total` counter on the backpack button (backpack plus equipped bags, for example `12/36`) and another one on the reagent bag button. It turns red when the bags are full. Each one can be turned off.
+- **Bag space:** a `free/total` counter on the backpack button (backpack plus equipped bags, for example `12/36`) and another one on the reagent bag button. It turns red when the bags are full. Both are off by default: turn them on in the **Bags** tab.
 - A minimap button opens the settings. Drag it to move it around the minimap, or hide it. There's also an entry in the minimap's **AddOns** menu.
 
 ## Installation
@@ -52,7 +52,7 @@ New-Item -ItemType Junction `
 
 ## Usage
 
-Everything is on by default. The settings have a main page (minimap button) and two tabs under it: **Health** and **Bags**. To change them:
+Everything except the bag counters is on by default. The settings have a main page (minimap button) and two tabs under it: **Health** and **Bags**. To change them:
 
 - click the **Extended Overlay minimap button** (or its entry in the minimap's AddOns menu),
 - open **Options → AddOns → Extended Overlay**, or
@@ -76,8 +76,8 @@ Drag the minimap button to move it along the minimap edge. Its position is saved
 
 | Option            | Default | What it does                                                        |
 |-------------------|---------|---------------------------------------------------------------------|
-| Bag space         | on      | `free/total` slots of the backpack and bags on the backpack button  |
-| Reagent bag space | on      | `free/total` slots of the reagent bag on its button (only when one is equipped) |
+| Bag space         | off     | `free/total` slots of the backpack and bags on the backpack button  |
+| Reagent bag space | off     | `free/total` slots of the reagent bag on its button (only when one is equipped) |
 
 **Main page**
 
@@ -160,7 +160,7 @@ The tests cover:
 - **Target**: no target, enemy percent versus party values, no resource, dead/ghost.
 - **Live updates**: energy ticks, shapeshifts, and filtering events by unit.
 - **Options**: settings registration and types, which tab each option is on (and the fallback without tabs), the dropdown choices, live changes from the panel, and `/eo` / `/eo reset`.
-- **Bags**: both counters, live updates, the red full state, no reagent bag, turning each counter off, muting Blizzard's count, old and missing container APIs, missing buttons, `/eo reset` and `/eo debug`.
+- **Bags**: off by default, both counters, live updates, the red full state, no reagent bag, turning each counter off, muting Blizzard's count, old and missing container APIs, missing buttons, `/eo reset` and `/eo debug`.
 - **Rename notice**: shown once for a new settings file, never when settings exist, and the chat fallback.
 - **Secret values**: the mock's secret numbers raise on math, comparisons and concatenation, like the client. The tests run every scenario the docs disagree on: percent API missing, plain or secret; `string.format` accepting or refusing secrets; with and without `AbbreviateLargeNumbers`. They also cover secret target values, the fallback to Blizzard's text, and `/eo debug`.
 - **Current-only format and shield** (`tests/test_shield.lua`): the shield in every format, short numbers, targets, the opt-out, clients without `UnitGetTotalAbsorbs`, and secret shields with and without the `C_StringUtil` zero-aware helpers.
