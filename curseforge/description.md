@@ -1,61 +1,54 @@
 # Extended Overlay
 
-**Always see your health and mana, energy or rage on the default player and target frames, and how much bag space you have left. No hovering needed.**
+**The numbers you need, always on screen. Extended Overlay adds them to the game's own interface, so it looks just like before.**
 
-> **Formerly AlwaysOnDisplay.** The addon has a new name and now also shows your bag space. Because of the new name, your settings start from the defaults once. Type **/eo** to set them up again.
+> **Formerly AlwaysOnDisplay.** Same addon, new name, and now with bag space. Because of the name change, your settings start from the defaults once. Type **/eo** to set them up again.
 
-![Player frame with health, a 605 absorb shield and mana always visible](SCREENSHOT_URL)
+## Health and resources
 
-*Health with an active shield (`1815 +605 / 1815`) and mana, shown all the time without hovering.*
+Your health and your mana, energy or rage are always shown as numbers on the player and target frames. You don't have to hover over the bars.
 
-Extended Overlay writes the numbers directly on Blizzard's own unit frames and keeps them there. You don't need a new UI, there's nothing to set up, and the frames look just like before, only with the values always showing.
+![Player frame with health, an absorb shield and mana always visible](HEALTH_SCREENSHOT_URL)
 
-## Features
+*Health with an active shield and mana, shown all the time.*
 
-- **Always-visible values** on the four default bars: player health, player resource, target health and target resource. Turn each one on or off separately.
-- **Every resource type:** mana, energy and rage. It switches automatically when a druid changes form, and energy and rage update with every tick.
-- **Shield amount:** absorb shields show up next to your current health, like **1815 +605 / 1815**. The amount disappears when the shield breaks.
-- **Four text formats:**
-  - `1234 / 2000` (default)
-  - `1234` (current value only)
-  - `1234 / 2000 (62%)`
-  - `62%`
-- **Short numbers** (optional): `12.3k`, `1.5m`.
-- **Bag space:** free / total slots on your backpack button (all your bags together, like **12/36**) and on your reagent bag. The counter turns red when your bags are full. Each one can be turned off.
-- **Minimap button** and an entry in the minimap's **AddOns** menu, both of which open the settings. You can drag the button around the minimap or hide it.
-- **Lightweight:** no libraries and no extra frames. It only updates when a value actually changes.
+- Works on all four bars: player health, player resource, target health and target resource. Turn each one on or off.
+- Shows **absorb shields** next to your health, like `1815 +605 / 1815`.
+- Four formats: `1234 / 2000`, `1234`, `1234 / 2000 (62%)` or `62%`.
+- Optional short numbers: `12.3k`, `1.5m`.
+- Follows druid forms, and energy and rage update with every tick.
+
+## Bag space
+
+See how many free slots you have left without opening your bags.
+
+![Backpack and reagent bag buttons showing free and total slots](BAGS_SCREENSHOT_URL)
+
+*Free / total slots on the backpack and the reagent bag.*
+
+- The **backpack** button counts the backpack and all your equipped bags together, like `12/36`.
+- The **reagent bag** button shows its own count when you have one equipped.
+- The number turns **red** when your bags are full.
+- Turn each counter on or off.
 
 ## Settings
 
-Open them with the minimap button, from **Options → AddOns → Extended Overlay**, or by typing **/eo**. Health options are on the **Health** tab and bag options on the **Bags** tab.
-
-| Option | Default |
-|---|---|
-| **Health tab** | |
-| Player health / Player resource | On |
-| Target health / Target resource | On |
-| Text format | `1234 / 2000` |
-| Short numbers | On |
-| Show shield amount | On |
-| **Bags tab** | |
-| Bag space | On |
-| Reagent bag space | On |
-| **Main page** | |
-| Show minimap button | On |
+Everything works right away. To change anything, click the minimap button, go to **Options → AddOns → Extended Overlay**, or type **/eo**. Options are split into a **Health** tab and a **Bags** tab.
 
 ## Commands
 
 - **/eo**: open the settings
 - **/eo minimap**: show or hide the minimap button
 - **/eo reset**: restore the default settings
-- **/eo debug**: print diagnostic information to include in bug reports
+- **/eo debug**: print information to include in bug reports
 
 ## Good to know
 
-- **Enemy health shows as a percentage** (for example `45%`). On WoW Forever's Classic-style servers, the game only gives a percentage for enemy health, not real numbers. Party members, raid members and you show full values.
-- **Built for WoW Forever's protected values.** The game protects some health and power numbers (often in combat), and addons can't calculate with them. Extended Overlay only displays these values and never does math on them. If a bar can't be shown, the addon hands it back to the game's own text, so a bar is never left blank.
-- **Works with the default unit frames and bag bar.** If another addon replaces the player or target frame or the bag buttons, Extended Overlay has nothing to draw on there.
+- **Enemy health shows as a percentage**, like `45%`. WoW Forever's Classic-style servers only share the percentage for enemies. You and your party or raid members show full numbers.
+- **Safe in combat.** The game protects some values in combat. Extended Overlay only displays them. If something can't be shown, the game's own text takes over, so nothing is ever left blank.
+- **Made for the default interface.** If another addon replaces the unit frames or the bag buttons, Extended Overlay has nothing to draw on there.
+- **Lightweight:** no libraries, and it only updates when something changes.
 
-## Feedback and source code
+## Feedback
 
-Found a bug or have an idea? Open an issue on [GitHub](https://github.com/4perbio/ExtendedOverlay/issues). Please include the output of **/eo debug**. The source code, the full changelog and every release are on [GitHub](https://github.com/4perbio/ExtendedOverlay).
+Found a bug or have an idea? Open an issue on [GitHub](https://github.com/4perbio/ExtendedOverlay/issues) and include the output of **/eo debug**. The source code and every release are on [GitHub](https://github.com/4perbio/ExtendedOverlay).

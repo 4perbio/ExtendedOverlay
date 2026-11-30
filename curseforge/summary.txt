@@ -1,1 +1,1 @@
-Always shows your health, mana, energy or rage, and shields on the default player and target frames, plus free bag slots on your bag buttons. No hovering needed. Formerly AlwaysOnDisplay.
+Always see your health, resource and shields as numbers on the default unit frames, plus free bag space on your bag buttons. No hovering, no new UI. Formerly AlwaysOnDisplay.
